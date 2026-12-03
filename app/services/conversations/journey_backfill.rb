@@ -28,7 +28,7 @@ class Conversations::JourneyBackfill
         next
       end
 
-      started_at = conversation.waiting_since || conversation.status_changed_at || conversation.created_at
+      started_at = conversation.status_changed_at || conversation.waiting_since || conversation.created_at
       attributes = { journey_started_at: started_at }
       attributes[:journey_opened_at] = started_at if conversation.assignee_id.present?
       add_first_reply(attributes, conversation, started_at)

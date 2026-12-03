@@ -28,14 +28,20 @@ RSpec.describe Conversations::JourneyBackfill do
     backfill.perform
     conversation.reload
 
-    expect(conversation.journey_started_at).to be_within(1.second).of(now - 10.minutes)
-    expect(conversation.journey_opened_at).to be_within(1.second).of(now - 10.minutes)
+    expect(conversation.journey_started_at).to be_within(1.second).of(now - 20.minutes)
+    expect(conversation.journey_opened_at).to be_within(1.second).of(now - 20.minutes)
   end
 
   it 'fills the first human reply when it happened after the queue entry' do
     conversation = create(:conversation, account: account, inbox: inbox, assignee: agent)
     clear_journey(conversation)
-    conversation.update_columns(waiting_since: now - 10.minutes, first_reply_created_at: now - 5.minutes) # rubocop:disable Rails/SkipsModelValidations
+    # rubocop:disable Rails/SkipsModelValidations
+    conversation.update_columns(
+      status_changed_at: now - 20.minutes,
+      waiting_since: now - 10.minutes,
+      first_reply_created_at: now - 5.minutes
+    )
+    # rubocop:enable Rails/SkipsModelValidations
 
     backfill.perform
 
