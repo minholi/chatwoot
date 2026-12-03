@@ -73,7 +73,12 @@ class Conversations::EventDataPresenter < SimpleDelegator
       last_activity_at: last_activity_at.to_i,
       timestamp: last_activity_at.to_i,
       created_at: created_at.to_i,
-      updated_at: updated_at.to_f
+      updated_at: updated_at.to_f,
+      journey_started_at: journey_started_at&.to_i,
+      journey_opened_at: journey_opened_at&.to_i,
+      journey_first_human_reply_at: journey_first_human_reply_at&.to_i,
+      journey_closed_at: journey_closed_at&.to_i,
+      journey_bot_started_at: journey_bot_started_at&.to_i
     }
   end
 end

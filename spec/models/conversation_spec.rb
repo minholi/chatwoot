@@ -738,6 +738,11 @@ RSpec.describe Conversation do
         agent_last_seen_at: conversation.agent_last_seen_at.to_i,
         created_at: conversation.created_at.to_i,
         updated_at: conversation.updated_at.to_f,
+        journey_started_at: conversation.journey_started_at.to_i,
+        journey_opened_at: nil,
+        journey_first_human_reply_at: nil,
+        journey_closed_at: nil,
+        journey_bot_started_at: nil,
         waiting_since: conversation.waiting_since.to_i,
         priority: nil,
         unread_count: 0
@@ -1176,7 +1181,7 @@ RSpec.describe Conversation do
       expect(conversation.waiting_since).to be_within(1.second).of(conversation_start_time)
 
       # Agent replies - this should create first response event
-      agent_reply1_time = 4.hours.ago
+      agent_reply1_time = conversation_start_time + 1.hour
       create_agent_message(conversation, created_at: agent_reply1_time)
 
       first_response_events = account.reporting_events.where(name: 'first_response', conversation_id: conversation.id)
