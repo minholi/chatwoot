@@ -48,6 +48,11 @@ const rating = computed(() => {
   return null;
 });
 
+const hasResolvedAnswer = computed(() => {
+  const { resolved } = response.value;
+  return resolved === true || resolved === false;
+});
+
 const starRatingValue = computed(() => {
   return response.value.rating || 0;
 });
@@ -80,6 +85,19 @@ const starRatingValue = computed(() => {
           />
         </span>
       </dd>
+
+      <template v-if="hasResolvedAnswer">
+        <dt class="text-n-slate-11 italic mt-2">
+          {{ t('CONVERSATION.FCR_TITLE') }}
+        </dt>
+        <dd>
+          {{
+            response.resolved
+              ? t('CONVERSATION.FCR_RESOLVED')
+              : t('CONVERSATION.FCR_NOT_RESOLVED')
+          }}
+        </dd>
+      </template>
 
       <dt v-if="response.feedbackMessage" class="text-n-slate-11 italic mt-2">
         {{ t('CONVERSATION.FEEDBACK_TITLE') }}

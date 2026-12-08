@@ -647,6 +647,7 @@
         "CONTACT_NAME": "Contato",
         "AGENT_NAME": "Agente",
         "RATING": "Classificação",
+        "RESOLVED": "Resolvido",
         "FEEDBACK_TEXT": "Comentário do feedback",
         "CONVERSATION": "Conversas",
         "CUSTOMER": "Cliente",
@@ -657,6 +658,11 @@
     },
     "NO_AGENT": "Nenhum agente atribuído",
     "NO_FEEDBACK": "Nenhum comentário fornecido",
+    "FCR": {
+      "RESOLVED": "👍 Sim",
+      "NOT_RESOLVED": "👎 Não",
+      "NOT_ANSWERED": "Não respondido"
+    },
     "METRIC": {
       "TOTAL_RESPONSES": {
         "LABEL": "Total de respostas",
@@ -669,6 +675,10 @@
       "RESPONSE_RATE": {
         "LABEL": "Taxa de resposta",
         "TOOLTIP": "Número total de respostas / Número total de mensagens CSAT de pesquisa enviadas * 100"
+      },
+      "FCR_RATE": {
+        "LABEL": "Taxa de FCR",
+        "TOOLTIP": "Percentual de clientes que responderam que o problema foi resolvido, entre todos que responderam à pergunta de FCR"
       },
       "RATING_DISTRIBUTION": "Distribuição de avaliações"
     },

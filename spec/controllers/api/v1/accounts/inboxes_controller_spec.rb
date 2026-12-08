@@ -1208,6 +1208,26 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(response).to have_http_status(:success)
       end
 
+      it 'keeps the FCR question disabled when fcr_enabled is not sent' do
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}",
+              params: { csat_survey_enabled: true, csat_config: csat_config },
+              headers: admin.create_new_auth_token,
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(inbox.reload.csat_config['fcr_enabled']).to be(false)
+      end
+
+      it 'saves the FCR question toggle' do
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}",
+              params: { csat_survey_enabled: true, csat_config: csat_config.merge('fcr_enabled' => true) },
+              headers: admin.create_new_auth_token,
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(inbox.reload.csat_config['fcr_enabled']).to be(true)
+      end
+
       context 'when CSAT is configured' do
         before do
           patch "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}",

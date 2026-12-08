@@ -313,6 +313,10 @@ pt_BR:
         feedback: Comentário de Feedback
         recorded_at: Data de gravação
         review_notes: Notas de Avaliação
+        resolved: Problema Resolvido (FCR)
+      resolved_values:
+        'true': 'Sim'
+        'false': 'Não'
   notifications:
     notification_title:
       conversation_creation: 'A conversa (#%{display_id}) foi criada em %{inbox_name}'

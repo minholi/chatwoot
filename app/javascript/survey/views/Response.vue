@@ -4,6 +4,7 @@ import Branding from 'shared/components/Branding.vue';
 import Spinner from 'shared/components/Spinner.vue';
 import Rating from 'survey/components/Rating.vue';
 import Feedback from 'survey/components/Feedback.vue';
+import ProblemResolved from 'survey/components/ProblemResolved.vue';
 import Banner from 'survey/components/Banner.vue';
 import StarRating from 'shared/components/StarRating.vue';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
@@ -19,6 +20,7 @@ export default {
     Spinner,
     Banner,
     Feedback,
+    ProblemResolved,
     StarRating,
   },
   setup() {
@@ -32,6 +34,8 @@ export default {
       errorMessage: null,
       selectedRating: null,
       feedbackMessage: '',
+      resolved: null,
+      fcrEnabled: false,
       hasSubmittedFeedback: false,
       isUpdating: false,
       logo: '',
@@ -70,6 +74,9 @@ export default {
     enableFeedbackForm() {
       return !this.isFeedbackSubmitted && this.isRatingSubmitted;
     },
+    shouldShowFcrQuestion() {
+      return this.fcrEnabled && this.isRatingSubmitted;
+    },
     shouldShowErrorMessage() {
       return !!this.errorMessage;
     },
@@ -95,6 +102,11 @@ export default {
       this.selectedRating = rating;
       this.updateSurveyDetails();
     },
+    selectResolved(resolved) {
+      if (this.isFeedbackSubmitted || this.isUpdating) return;
+      this.resolved = resolved;
+      this.updateSurveyDetails();
+    },
     sendFeedback(message) {
       this.feedbackMessage = message;
       this.updateSurveyDetails({ markFeedbackSubmitted: true });
@@ -108,6 +120,8 @@ export default {
         this.surveyDetails = result?.data?.csat_survey_response;
         this.selectedRating = this.surveyDetails?.rating;
         this.feedbackMessage = this.surveyDetails?.feedback_message || '';
+        this.resolved = this.surveyDetails?.resolved ?? null;
+        this.fcrEnabled = result.data.fcr_enabled === true;
         this.displayType = result.data.display_type || CSAT_DISPLAY_TYPES.EMOJI;
         this.messageContent =
           result.data.content ||
@@ -123,14 +137,16 @@ export default {
     async updateSurveyDetails({ markFeedbackSubmitted = false } = {}) {
       this.isUpdating = true;
       try {
+        const surveyResponse = {
+          rating: this.selectedRating,
+          feedback_message: this.feedbackMessage,
+        };
+        if (this.resolved !== null) {
+          surveyResponse.resolved = this.resolved;
+        }
         const data = {
           message: {
-            submitted_values: {
-              csat_survey_response: {
-                rating: this.selectedRating,
-                feedback_message: this.feedbackMessage,
-              },
-            },
+            submitted_values: { csat_survey_response: surveyResponse },
           },
         };
         await updateSurvey({
@@ -140,6 +156,7 @@ export default {
         this.surveyDetails = {
           rating: this.selectedRating,
           feedback_message: this.feedbackMessage,
+          resolved: this.resolved,
         };
         if (markFeedbackSubmitted) {
           this.hasSubmittedFeedback = true;
@@ -204,6 +221,12 @@ export default {
           :is-disabled="isFeedbackSubmitted || isUpdating"
           class="[&>button>span]:text-4xl !justify-start !px-0"
           @select-rating="selectRating"
+        />
+        <ProblemResolved
+          v-if="shouldShowFcrQuestion"
+          :selected-value="resolved"
+          :is-disabled="isFeedbackSubmitted || isUpdating"
+          @select-resolved="selectResolved"
         />
         <Feedback
           v-if="enableFeedbackForm"

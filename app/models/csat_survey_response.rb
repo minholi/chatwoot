@@ -6,6 +6,7 @@
 #  csat_review_notes          :text
 #  feedback_message           :text
 #  rating                     :integer          not null
+#  resolved                   :boolean
 #  review_notes_updated_at    :datetime
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
@@ -54,6 +55,7 @@ class CsatSurveyResponse < ApplicationRecord
       id: id,
       rating: rating,
       feedback_message: feedback_message,
+      resolved: resolved,
       csat_review_notes: csat_review_notes,
       review_notes_updated_at: review_notes_updated_at&.to_i,
       message_id: message_id,

@@ -8,6 +8,7 @@ const metrics = useMapGetter('csat/getMetrics');
 const ratingCount = useMapGetter('csat/getRatingCount');
 const satisfactionScore = useMapGetter('csat/getSatisfactionScore');
 const responseRate = useMapGetter('csat/getResponseRate');
+const fcrRate = useMapGetter('csat/getFcrRate');
 const uiFlags = useMapGetter('csat/getUIFlags');
 
 const isLoading = computed(() => uiFlags.value.isFetchingMetrics);
@@ -17,6 +18,8 @@ const responseCount = computed(() =>
     ? metrics.value.totalResponseCount.toLocaleString()
     : '0'
 );
+
+const hasFcrAnswers = computed(() => metrics.value.fcrAnsweredCount > 0);
 
 const formatPercent = value => (value ? `${value}%` : '0%');
 </script>
@@ -50,6 +53,17 @@ const formatPercent = value => (value ? `${value}%` : '0%');
         :value="formatPercent(responseRate)"
         :is-loading="isLoading"
       />
+
+      <template v-if="hasFcrAnswers">
+        <div class="w-full sm:w-px bg-n-strong" />
+
+        <CsatMetricCard
+          :label="$t('CSAT_REPORTS.METRIC.FCR_RATE.LABEL')"
+          :tooltip="$t('CSAT_REPORTS.METRIC.FCR_RATE.TOOLTIP')"
+          :value="formatPercent(fcrRate)"
+          :is-loading="isLoading"
+        />
+      </template>
     </div>
 
     <CsatRatingDistribution

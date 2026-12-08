@@ -380,6 +380,10 @@ en:
         feedback: Feedback Comment
         recorded_at: Recorded date
         review_notes: Review Notes
+        resolved: Problem Resolved (FCR)
+      resolved_values:
+        'true': 'Yes'
+        'false': 'No'
   notifications:
     notification_title:
       conversation_creation: 'A conversation (#%{display_id}) has been created in %{inbox_name}'
