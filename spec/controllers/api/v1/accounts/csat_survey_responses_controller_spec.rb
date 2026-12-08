@@ -31,6 +31,7 @@ RSpec.describe 'CSAT Survey Responses API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(response.parsed_body.first['feedback_message']).to eq(csat_survey_response.feedback_message)
+        expect(response.parsed_body.first).to include('resolved' => nil)
       end
 
       it 'filters csat responses based on a date range' do
@@ -108,6 +109,23 @@ RSpec.describe 'CSAT Survey Responses API', type: :request do
         expect(response_data['total_count']).to eq 1
         expect(response_data['total_sent_messages_count']).to eq 0
         expect(response_data['ratings_count']).to eq({ '1' => 1 })
+        expect(response_data['fcr_resolved_count']).to eq 0
+        expect(response_data['fcr_answered_count']).to eq 0
+      end
+
+      it 'counts only answered FCR questions in the FCR metrics' do
+        create(:csat_survey_response, account: account, resolved: true)
+        create(:csat_survey_response, account: account, resolved: true)
+        create(:csat_survey_response, account: account, resolved: false)
+
+        get "/api/v1/accounts/#{account.id}/csat_survey_responses/metrics",
+            headers: administrator.create_new_auth_token,
+            as: :json
+
+        response_data = response.parsed_body
+        expect(response_data['total_count']).to eq 4
+        expect(response_data['fcr_resolved_count']).to eq 2
+        expect(response_data['fcr_answered_count']).to eq 3
       end
 
       it 'filters csat metrics based on a date range' do
@@ -182,6 +200,28 @@ RSpec.describe 'CSAT Survey Responses API', type: :request do
         # Check rating from CSAT Row
         expect(content[1][1]).to eq '1'
         expect(content.length).to eq 3
+      end
+
+      it 'keeps the default columns when no FCR answer exists' do
+        get "/api/v1/accounts/#{account.id}/csat_survey_responses/download",
+            params: params,
+            headers: administrator.create_new_auth_token
+
+        headers = CSV.parse(response.body).first
+        expect(headers).not_to include(I18n.t('reports.csat.headers.resolved'))
+      end
+
+      it 'adds the FCR column when there are FCR answers' do
+        create(:csat_survey_response, account: account, resolved: true, created_at: 1.day.ago)
+
+        get "/api/v1/accounts/#{account.id}/csat_survey_responses/download",
+            params: params,
+            headers: administrator.create_new_auth_token
+
+        content = CSV.parse(response.body)
+        fcr_index = content.first.index(I18n.t('reports.csat.headers.resolved'))
+        expect(fcr_index).to eq(content.first.length - 1)
+        expect(content[1..2].map { |row| row[fcr_index] }).to contain_exactly(nil, I18n.t('reports.csat.resolved_values.true'))
       end
 
       it 'neutralises formula-leading characters in the feedback column' do

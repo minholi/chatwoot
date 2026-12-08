@@ -1559,6 +1559,10 @@
           "UNCLEAR": "Needs clarification"
         }
       },
+      "FCR": {
+        "LABEL": "Ask if the problem was resolved (FCR)",
+        "DESCRIPTION": "Adds the optional question \"Was your problem resolved?\" with 👍/👎 below the rating on the survey page. Customers can still submit only the rating."
+      },
       "SURVEY_RULE": {
         "LABEL": "Survey rule",
         "DESCRIPTION_PREFIX": "Send the survey if the conversation",

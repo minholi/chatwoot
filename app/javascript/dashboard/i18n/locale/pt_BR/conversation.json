@@ -110,6 +110,9 @@
     "RESPONSE": "Resposta",
     "RATING_TITLE": "Classificação",
     "FEEDBACK_TITLE": "Feedback",
+    "FCR_TITLE": "Problema resolvido",
+    "FCR_RESOLVED": "👍 Sim",
+    "FCR_NOT_RESOLVED": "👎 Não",
     "REPLY_MESSAGE_NOT_FOUND": "Mensagem não disponível",
     "CAPTAIN_GENERATION": {
       "TITLE": "Como esta resposta foi gerada?",

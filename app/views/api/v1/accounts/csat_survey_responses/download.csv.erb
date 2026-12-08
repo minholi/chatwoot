@@ -10,6 +10,8 @@
     I18n.t('reports.csat.headers.recorded_at')
   ]
   headers << I18n.t('reports.csat.headers.review_notes') if ChatwootApp.enterprise?
+  include_fcr = @csat_survey_responses.where.not(resolved: nil).exists?
+  headers << I18n.t('reports.csat.headers.resolved') if include_fcr
 -%>
 <%= CSVSafe.generate_line(headers) -%>
 <% @csat_survey_responses.each do |csat_response| %>
@@ -28,6 +30,9 @@
     csat_response.created_at
   ]
   row << csat_response.csat_review_notes if ChatwootApp.enterprise?
+  if include_fcr
+    row << (csat_response.resolved.nil? ? nil : I18n.t("reports.csat.resolved_values.#{csat_response.resolved}"))
+  end
 -%>
 <%= CSVSafe.generate_line(row).html_safe -%>
 <% end %>

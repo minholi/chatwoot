@@ -19,6 +19,20 @@ RSpec.describe CsatSurveyResponse do
     it { is_expected.to belong_to(:contact) }
   end
 
+  describe '#webhook_data' do
+    it 'includes the FCR answer' do
+      csat_survey_response = create(:csat_survey_response, rating: 5, feedback_message: 'great', resolved: true)
+
+      expect(csat_survey_response.webhook_data).to include(rating: 5, feedback_message: 'great', resolved: true)
+    end
+
+    it 'sends resolved as nil when the FCR question was not answered' do
+      csat_survey_response = create(:csat_survey_response)
+
+      expect(csat_survey_response.webhook_data).to include(resolved: nil)
+    end
+  end
+
   describe 'validates_factory' do
     it 'creates valid csat_survey_response object' do
       csat_survey_response = create(:csat_survey_response)

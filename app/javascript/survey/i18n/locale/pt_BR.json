@@ -5,6 +5,11 @@
       "LABEL": "Avalie sua conversa",
       "SUCCESS_MESSAGE": "Obrigado por enviar a classificação"
     },
+    "FCR": {
+      "QUESTION": "O seu problema foi resolvido?",
+      "YES": "Sim",
+      "NO": "Não"
+    },
     "FEEDBACK": {
       "LABEL": "Você tem alguma opinião que gostaria de compartilhar?",
       "PLACEHOLDER": "Sua avaliação (opcional)",

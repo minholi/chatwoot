@@ -660,6 +660,7 @@
         "CONTACT_NAME": "Contact",
         "AGENT_NAME": "Agent",
         "RATING": "Rating",
+        "RESOLVED": "Resolved",
         "FEEDBACK_TEXT": "Feedback comment",
         "CONVERSATION": "Conversation",
         "CUSTOMER": "Customer",
@@ -670,6 +671,11 @@
     },
     "NO_AGENT": "No assigned agent",
     "NO_FEEDBACK": "No feedback provided",
+    "FCR": {
+      "RESOLVED": "👍 Yes",
+      "NOT_RESOLVED": "👎 No",
+      "NOT_ANSWERED": "Not answered"
+    },
     "METRIC": {
       "TOTAL_RESPONSES": {
         "LABEL": "Total responses",
@@ -682,6 +688,10 @@
       "RESPONSE_RATE": {
         "LABEL": "Response rate",
         "TOOLTIP": "Total number of responses / Total number of CSAT survey messages sent * 100"
+      },
+      "FCR_RATE": {
+        "LABEL": "FCR rate",
+        "TOOLTIP": "Percentage of customers who answered that their problem was resolved, out of everyone who answered the FCR question"
       },
       "RATING_DISTRIBUTION": "Rating distribution"
     },

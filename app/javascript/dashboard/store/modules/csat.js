@@ -20,6 +20,8 @@ export const state = {
       5: 0,
     },
     totalSentMessagesCount: 0,
+    fcrResolvedCount: 0,
+    fcrAnsweredCount: 0,
   },
   uiFlags: {
     isFetching: false,
@@ -53,6 +55,15 @@ export const getters = {
     return computeDistribution(
       _state.metrics.totalResponseCount,
       _state.metrics.totalSentMessagesCount
+    );
+  },
+  getFcrRate(_state) {
+    if (!_state.metrics.fcrAnsweredCount) {
+      return 0;
+    }
+    return computeDistribution(
+      _state.metrics.fcrResolvedCount,
+      _state.metrics.fcrAnsweredCount
     );
   },
   getRatingCount(_state) {
@@ -115,6 +126,8 @@ export const mutations = {
       total_count: totalResponseCount,
       ratings_count: ratingsCount,
       total_sent_messages_count: totalSentMessagesCount,
+      fcr_resolved_count: fcrResolvedCount,
+      fcr_answered_count: fcrAnsweredCount,
     }
   ) {
     _state.metrics.totalResponseCount = totalResponseCount || 0;
@@ -126,6 +139,8 @@ export const mutations = {
       5: ratingsCount['5'] || 0,
     };
     _state.metrics.totalSentMessagesCount = totalSentMessagesCount || 0;
+    _state.metrics.fcrResolvedCount = fcrResolvedCount || 0;
+    _state.metrics.fcrAnsweredCount = fcrAnsweredCount || 0;
   },
   [types.UPDATE_CSAT_RESPONSE]: MutationHelpers.update,
 };

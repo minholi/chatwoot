@@ -37,6 +37,20 @@ describe('#getters', () => {
     ).toEqual('40.00');
   });
 
+  it('getFcrRate', () => {
+    expect(
+      getters.getFcrRate({
+        metrics: { fcrResolvedCount: 0, fcrAnsweredCount: 0 },
+      })
+    ).toEqual(0);
+
+    expect(
+      getters.getFcrRate({
+        metrics: { fcrResolvedCount: 3, fcrAnsweredCount: 4 },
+      })
+    ).toEqual('75.00');
+  });
+
   it('getSatisfactionScore', () => {
     expect(
       getters.getSatisfactionScore({

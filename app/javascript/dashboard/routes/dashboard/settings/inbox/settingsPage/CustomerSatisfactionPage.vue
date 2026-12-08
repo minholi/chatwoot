@@ -15,6 +15,7 @@ import CSATTemplate from 'dashboard/components-next/template-preview/CSATTemplat
 import Editor from 'dashboard/components-next/Editor/Editor.vue';
 import FilterSelect from 'dashboard/components-next/filter/inputs/FilterSelect.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import Switch from 'dashboard/components-next/switch/Switch.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 import languages from 'dashboard/components/widgets/conversation/advancedFilterItems/languages.js';
@@ -51,6 +52,7 @@ const state = reactive({
   templateButtonText: 'Please rate us',
   surveyRuleOperator: 'contains',
   templateLanguage: 'en',
+  fcrEnabled: false,
 });
 
 const templateStatus = ref(null);
@@ -155,12 +157,14 @@ const initializeState = () => {
     button_text: buttonText = 'Please rate us',
     language = 'en',
     survey_rules: surveyRules = {},
+    fcr_enabled: fcrEnabled = false,
   } = csat_config;
 
   state.displayType = displayType;
   state.message = message;
   state.templateButtonText = buttonText;
   state.templateLanguage = language;
+  state.fcrEnabled = fcrEnabled === true;
   state.surveyRuleOperator = surveyRules.operator || 'contains';
 
   selectedLabelValues.value = Array.isArray(surveyRules.values)
@@ -428,6 +432,7 @@ const performSave = async () => {
       message: state.message,
       button_text: state.templateButtonText,
       language: state.templateLanguage,
+      fcr_enabled: state.fcrEnabled,
       survey_rules: {
         operator: state.surveyRuleOperator,
         values: selectedLabelValues.value,
@@ -674,6 +679,20 @@ const handleConfirmTemplateUpdate = async () => {
               />
             </WithLabel>
           </template>
+
+          <div
+            class="flex items-center justify-between gap-4 p-4 rounded-xl border border-n-weak bg-n-solid-1"
+          >
+            <div class="flex-1 min-w-0">
+              <h4 class="text-sm font-medium text-n-slate-12">
+                {{ $t('INBOX_MGMT.CSAT.FCR.LABEL') }}
+              </h4>
+              <p class="text-sm text-n-slate-11 mt-0.5">
+                {{ $t('INBOX_MGMT.CSAT.FCR.DESCRIPTION') }}
+              </p>
+            </div>
+            <Switch v-model="state.fcrEnabled" class="flex-shrink-0" />
+          </div>
 
           <WithLabel
             :label="$t('INBOX_MGMT.CSAT.SURVEY_RULE.LABEL')"

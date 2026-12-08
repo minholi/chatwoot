@@ -44,6 +44,7 @@ const metrics = useMapGetter('csat/getMetrics');
 const uiFlags = useMapGetter('csat/getUIFlags');
 
 const isLoading = computed(() => uiFlags.value.isFetching);
+const showFcrColumn = computed(() => metrics.value.fcrAnsweredCount > 0);
 
 const expandedRows = ref({});
 
@@ -62,6 +63,7 @@ const tableData = computed(() => {
     contact: response.contact,
     assignedAgent: response.assigned_agent,
     rating: response.rating,
+    resolved: response.resolved ?? null,
     feedbackText: response.feedback_message || '',
     conversationId: response.conversation_id,
     csatReviewNotes: response.csat_review_notes,
@@ -86,6 +88,18 @@ const columns = computed(() => {
       header: t('CSAT_REPORTS.TABLE.HEADER.RATING'),
       size: 120,
     }),
+  ];
+
+  if (showFcrColumn.value) {
+    baseColumns.push(
+      columnHelper.accessor('resolved', {
+        header: t('CSAT_REPORTS.TABLE.HEADER.RESOLVED'),
+        size: 120,
+      })
+    );
+  }
+
+  baseColumns.push(
     columnHelper.accessor('feedbackText', {
       header: t('CSAT_REPORTS.TABLE.HEADER.FEEDBACK_TEXT'),
       size: 500,
@@ -93,8 +107,8 @@ const columns = computed(() => {
     columnHelper.accessor('assignedAgent', {
       header: t('CSAT_REPORTS.TABLE.HEADER.HANDLED_BY'),
       size: 160,
-    }),
-  ];
+    })
+  );
 
   if (showExpandableRows.value) {
     baseColumns.push(
@@ -192,6 +206,21 @@ const table = useVueTable({
                   </span>
                 </div>
               </td>
+              <td v-if="showFcrColumn" class="py-4 px-5">
+                <span
+                  v-if="row.resolved === null"
+                  class="text-n-slate-10 italic text-sm"
+                >
+                  {{ $t('CSAT_REPORTS.FCR.NOT_ANSWERED') }}
+                </span>
+                <span v-else class="text-sm text-n-slate-12">
+                  {{
+                    row.resolved
+                      ? $t('CSAT_REPORTS.FCR.RESOLVED')
+                      : $t('CSAT_REPORTS.FCR.NOT_RESOLVED')
+                  }}
+                </span>
+              </td>
               <td class="py-4 px-5">
                 <span
                   v-if="!row.feedbackText"
@@ -232,7 +261,7 @@ const table = useVueTable({
               v-if="showExpandableRows && isRowExpanded(row.id)"
               class="!border-t-0"
             >
-              <td colspan="5" class="p-0 !border-t-0">
+              <td :colspan="columns.length" class="p-0 !border-t-0">
                 <CsatExpandedRow :response="row._original" />
               </td>
             </tr>

@@ -1415,6 +1415,10 @@
           "UNCLEAR": "Precisa de esclarecimento"
         }
       },
+      "FCR": {
+        "LABEL": "Perguntar se o problema foi resolvido (FCR)",
+        "DESCRIPTION": "Adiciona a pergunta opcional \"O seu problema foi resolvido?\" com 👍/👎 abaixo da nota na página da pesquisa. O cliente ainda pode enviar apenas a nota."
+      },
       "SURVEY_RULE": {
         "LABEL": "Regra de pesquisa",
         "DESCRIPTION_PREFIX": "Enviar a pesquisa se a conversa",

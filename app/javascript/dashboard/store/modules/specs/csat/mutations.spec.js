@@ -29,11 +29,15 @@ describe('#mutations', () => {
         total_count: 29,
         ratings_count: { 1: 10, 2: 10, 3: 3, 4: 3, 5: 3 },
         total_sent_messages_count: 120,
+        fcr_resolved_count: 7,
+        fcr_answered_count: 10,
       });
       expect(state.metrics).toEqual({
         totalResponseCount: 29,
         ratingsCount: { 1: 10, 2: 10, 3: 3, 4: 3, 5: 3 },
         totalSentMessagesCount: 120,
+        fcrResolvedCount: 7,
+        fcrAnsweredCount: 10,
       });
     });
 
@@ -46,6 +50,8 @@ describe('#mutations', () => {
         totalResponseCount: 0,
         ratingsCount: { 1: 5, 2: 0, 3: 0, 4: 0, 5: 0 },
         totalSentMessagesCount: 0,
+        fcrResolvedCount: 0,
+        fcrAnsweredCount: 0,
       });
     });
   });

@@ -9,6 +9,30 @@ RSpec.describe 'Public Survey Responses API', type: :request do
       data = response.parsed_body
       expect(response).to have_http_status(:success)
       expect(data['conversation_id']).to eq conversation.id
+      expect(data['fcr_enabled']).to be(false)
+    end
+
+    it 'returns fcr_enabled when the inbox asks the FCR question' do
+      conversation = create(:conversation)
+      conversation.inbox.update!(csat_config: { 'fcr_enabled' => true })
+      create(:message, conversation: conversation, content_type: 'input_csat')
+
+      get "/public/api/v1/csat_survey/#{conversation.uuid}"
+
+      expect(response.parsed_body['fcr_enabled']).to be(true)
+    end
+
+    it 'returns only the public fields of the csat response' do
+      conversation = create(:conversation)
+      message = create(:message, conversation: conversation, content_type: 'input_csat')
+      create(:csat_survey_response, conversation: conversation, message: message, rating: 3, feedback_message: 'ok',
+                                    resolved: false, csat_review_notes: 'internal note')
+
+      get "/public/api/v1/csat_survey/#{conversation.uuid}"
+
+      expect(response.parsed_body['csat_survey_response']).to eq(
+        'rating' => 3, 'feedback_message' => 'ok', 'resolved' => false
+      )
     end
 
     it 'returns not found error for the open conversation' do
@@ -32,9 +56,20 @@ RSpec.describe 'Public Survey Responses API', type: :request do
       expect(response).to have_http_status(:success)
       data = response.parsed_body
       expect(data['conversation_id']).to eq conversation.id
-      expect(data['csat_survey_response']['conversation_id']).to eq conversation.id
       expect(data['csat_survey_response']['feedback_message']).to eq 'amazing experience'
       expect(data['csat_survey_response']['rating']).to eq 4
+    end
+
+    it 'stores the FCR answer in the message submitted values' do
+      conversation = create(:conversation)
+      message = create(:message, conversation: conversation, content_type: 'input_csat')
+
+      patch "/public/api/v1/csat_survey/#{conversation.uuid}",
+            params: { message: { submitted_values: { csat_survey_response: { rating: 5, feedback_message: '', resolved: true } } } },
+            as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(message.reload.content_attributes.dig('submitted_values', 'csat_survey_response', 'resolved')).to be(true)
     end
 
     it 'returns update error if CSAT message sent more than 14 days' do

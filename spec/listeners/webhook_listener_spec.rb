@@ -292,6 +292,56 @@ describe WebhookListener do
     end
   end
 
+  describe '#csat_survey_response_created' do
+    let(:event_name) { :'csat_survey_response.created' }
+    let(:csat_survey_response) do
+      create(:csat_survey_response, account: account, conversation: conversation, contact: contact, rating: 5, resolved: true)
+    end
+    let(:csat_event) { Events::Base.new(event_name, Time.zone.now, csat_survey_response: csat_survey_response) }
+
+    it 'does not trigger the webhook when the event is not subscribed' do
+      create(:webhook, account: account)
+      expect(WebhookJob).not_to receive(:perform_later)
+      listener.csat_survey_response_created(csat_event)
+    end
+
+    it 'sends the CSAT response, including the FCR answer, to subscribed webhooks' do
+      webhook = create(:webhook, account: account, subscriptions: ['csat_survey_response_created'])
+      expect(WebhookJob).to receive(:perform_later).with(
+        webhook.url,
+        csat_survey_response.webhook_data.merge(event: 'csat_survey_response_created'),
+        :account_webhook,
+        secret: webhook.secret, delivery_id: instance_of(String)
+      ).once
+      listener.csat_survey_response_created(csat_event)
+    end
+  end
+
+  describe '#csat_survey_response_updated' do
+    let(:event_name) { :'csat_survey_response.updated' }
+    let(:csat_survey_response) do
+      create(:csat_survey_response, account: account, conversation: conversation, contact: contact, rating: 4, resolved: false)
+    end
+    let(:csat_event) do
+      Events::Base.new(event_name, Time.zone.now,
+                       csat_survey_response: csat_survey_response, changed_attributes: { 'resolved' => [nil, false] })
+    end
+
+    it 'sends the changed FCR answer to subscribed webhooks' do
+      webhook = create(:webhook, account: account, subscriptions: ['csat_survey_response_updated'])
+      expect(WebhookJob).to receive(:perform_later).with(
+        webhook.url,
+        csat_survey_response.webhook_data.merge(
+          event: 'csat_survey_response_updated',
+          changed_attributes: [{ 'resolved' => { previous_value: nil, current_value: false } }]
+        ),
+        :account_webhook,
+        secret: webhook.secret, delivery_id: instance_of(String)
+      ).once
+      listener.csat_survey_response_updated(csat_event)
+    end
+  end
+
   describe '#inbox_created' do
     let(:event_name) { :'inbox.created' }
     let!(:inbox_created_event) { Events::Base.new(event_name, Time.zone.now, inbox: inbox) }
