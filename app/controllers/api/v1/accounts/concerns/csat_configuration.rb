@@ -16,6 +16,7 @@ module Api::V1::Accounts::Concerns::CsatConfiguration
       'operator' => config.dig('survey_rules', 'operator') || 'contains',
       'values' => config.dig('survey_rules', 'values') || []
     }
+    formatted['response_window_days'] = config.fetch('response_window_days', @inbox.csat_response_window_days)
     formatted['fcr_enabled'] = ActiveModel::Type::Boolean.new.cast(config['fcr_enabled']) || false
     formatted['template'] = config['template'] if config['template'].present?
     formatted

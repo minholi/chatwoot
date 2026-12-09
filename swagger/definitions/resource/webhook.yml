@@ -25,7 +25,10 @@ properties:
         "conversation_typing_on",
         "conversation_typing_off",
         "csat_survey_response_created",
-        "csat_survey_response_updated"
+        "csat_survey_response_updated",
+        "article_created",
+        "article_updated",
+        "article_deleted"
       ]
     description: The list of subscribed events
   secret:

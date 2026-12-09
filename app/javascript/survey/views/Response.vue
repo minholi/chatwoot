@@ -123,10 +123,10 @@ export default {
         this.resolved = this.surveyDetails?.resolved ?? null;
         this.fcrEnabled = result.data.fcr_enabled === true;
         this.displayType = result.data.display_type || CSAT_DISPLAY_TYPES.EMOJI;
+        this.setLocale(result.data.locale);
         this.messageContent =
           result.data.content ||
           this.$t('SURVEY.DESCRIPTION', { inboxName: this.inboxName });
-        this.setLocale(result.data.locale);
       } catch (error) {
         const errorMessage = error?.response?.data?.message;
         this.errorMessage = errorMessage || this.$t('SURVEY.API.ERROR_MESSAGE');
@@ -170,7 +170,7 @@ export default {
       }
     },
     setLocale(locale) {
-      this.$root.$i18n.locale = locale || 'en';
+      this.$i18n.locale = locale || 'en';
     },
   },
 };

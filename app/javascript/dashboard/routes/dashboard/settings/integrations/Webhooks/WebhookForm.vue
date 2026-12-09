@@ -23,6 +23,9 @@ const SUPPORTED_WEBHOOK_EVENTS = [
   'conversation_typing_off',
   'csat_survey_response_created',
   'csat_survey_response_updated',
+  'article_created',
+  'article_updated',
+  'article_deleted',
 ];
 
 export default {

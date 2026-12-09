@@ -56,6 +56,11 @@ module Events::Types
   CSAT_SURVEY_RESPONSE_CREATED = 'csat_survey_response.created'
   CSAT_SURVEY_RESPONSE_UPDATED = 'csat_survey_response.updated'
 
+  # help center article events
+  ARTICLE_CREATED = 'article.created'
+  ARTICLE_UPDATED = 'article.updated'
+  ARTICLE_DELETED = 'article.deleted'
+
   # notification events
   NOTIFICATION_CREATED = 'notification.created'
   NOTIFICATION_DELETED = 'notification.deleted'

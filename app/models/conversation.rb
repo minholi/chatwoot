@@ -18,6 +18,7 @@
 #  journey_opened_at      :datetime
 #  journey_started_at     :datetime
 #  last_activity_at       :datetime         not null
+#  last_message_at        :datetime
 #  priority               :integer
 #  snoozed_until          :datetime
 #  status                 :integer          default("open"), not null
@@ -44,6 +45,8 @@
 #  index_conversations_on_account_id_and_display_id   (account_id,display_id) UNIQUE
 #  index_conversations_on_account_id_and_journey_closed_at  (account_id,journey_closed_at)
 #  index_conversations_on_account_id_and_journey_started_at (account_id,journey_started_at)
+#  index_conversations_on_account_newest_message      (account_id,last_message_at DESC NULLS LAST,display_id DESC)
+#  index_conversations_on_account_oldest_message      (account_id,last_message_at,display_id)
 #  index_conversations_on_assignee_id_and_account_id  (assignee_id,account_id)
 #  index_conversations_on_campaign_id                 (campaign_id)
 #  index_conversations_on_contact_id                  (contact_id)
@@ -65,6 +68,7 @@
 class Conversation < ApplicationRecord
   include Labelable
   include LlmFormattable
+  include ConversationMessageActivity
   include AssignmentHandler
   include AutoAssignmentHandler
   include ActivityMessageHandler
@@ -74,6 +78,7 @@ class Conversation < ApplicationRecord
   include ConversationMuteHelpers
   include ConversationJourneyHandler
 
+  UNREAD_INCOMING_MESSAGES_LIMIT = 10
   CONVERSATION_UPDATED_ADDITIONAL_ATTRIBUTE_KEYS = %w[conversation_language auto_translate_disabled].freeze
   FILTERED_UNREAD_COUNT_ADDITIONAL_ATTRIBUTE_KEYS = %w[browser_language conversation_language mail_subject referer].freeze
   FILTERED_UNREAD_COUNT_UPDATE_KEYS = %w[
@@ -217,7 +222,14 @@ class Conversation < ApplicationRecord
   end
 
   def unread_incoming_messages
-    unread_messages.where(account_id: account_id).incoming.last(10)
+    unread_messages.where(account_id: account_id).incoming.last(UNREAD_INCOMING_MESSAGES_LIMIT)
+  end
+
+  # Conversation lists load this for the whole page through Conversations::MessageSummaryLoader
+  attr_writer :message_summary
+
+  def message_summary
+    @message_summary || Conversations::MessageSummary.new(self)
   end
 
   def cached_label_list_array

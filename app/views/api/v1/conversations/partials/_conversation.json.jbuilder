@@ -32,14 +32,8 @@ json.meta do
 end
 
 json.id conversation.display_id
-# The dashboard seeds the message thread from this array and then paginates BACKWARD
-# by id (before: messages[0].id). Keep the seed as the chronologically latest message,
-# but add an id tiebreaker: without it, same-second siblings (e.g. the input_csat survey
-# created alongside activity messages during an auto-resolve burst) could resolve to a
-# lower-id activity, and backward pagination would then never load the higher-id survey.
-last_message = conversation.messages.where(account_id: conversation.account_id)
-                           .includes([{ attachments: [{ file_attachment: [:blob] }] }])
-                           .reorder(created_at: :desc, id: :desc).first
+message_summary = conversation.message_summary
+last_message = message_summary.last_message
 if last_message.blank?
   json.messages []
 else
@@ -69,9 +63,10 @@ json.journey_opened_at conversation.journey_opened_at&.to_i
 json.journey_first_human_reply_at conversation.journey_first_human_reply_at&.to_i
 json.journey_closed_at conversation.journey_closed_at&.to_i
 json.journey_bot_started_at conversation.journey_bot_started_at&.to_i
-json.unread_count conversation.unread_incoming_messages.count
-json.last_non_activity_message conversation.messages.where(account_id: conversation.account_id).non_activity_messages.first.try(:push_event_data)
+json.unread_count message_summary.unread_count
+json.last_non_activity_message message_summary.last_non_activity_message.try(:push_event_data)
 json.last_activity_at conversation.last_activity_at.to_i
+json.last_message_at conversation.last_message_at&.to_f
 json.priority conversation.priority
 json.waiting_since conversation.waiting_since.to_i.to_i
 sla_applicable = conversation.account.feature_enabled?('sla') && (!conversation.respond_to?(:sla_applicable?) || conversation.sla_applicable?)
